@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Top Secret Mission</title>
+<meta name="claude:search" content="A colourful spy-themed puzzle game for kids. Players solve five mini puzzles: unscramble a word, tap falling stars, crack a number safe, decode a spy cipher and connect the dots into a star. Each solved puzzle reveals a clue, then an envelope, countdown and confetti. Also known as an escape-room style invitation game or treasure hunt.">
+<style>
+  :root { --ink:#1b1340; --gold:#ffd23f; --pink:#ff5d8f; --teal:#2ec4b6; --bg1:#2b1055; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { margin:0; height:100%; }
+  body { font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif; color:#fff;
+    background:linear-gradient(160deg,var(--bg1),#4a2c8a 55%,#1b6ca8); min-height:100dvh; overflow-x:hidden; }
+  .stars { position:fixed; inset:0; pointer-events:none; background:
+    radial-gradient(2px 2px at 20% 30%,#fff8,transparent),radial-gradient(2px 2px at 70% 20%,#fff8,transparent),
+    radial-gradient(1.5px 1.5px at 40% 70%,#fff8,transparent),radial-gradient(2px 2px at 85% 60%,#fff8,transparent),
+    radial-gradient(1.5px 1.5px at 10% 85%,#fff8,transparent); }
+  main { position:relative; max-width:520px; margin:0 auto; padding:14px 18px 40px; min-height:100dvh; display:flex; flex-direction:column; }
+  .screen { display:none; flex:1; flex-direction:column; justify-content:center; text-align:center; gap:14px; animation:pop .4s ease; }
+  .screen.on { display:flex; }
+  @keyframes pop { from{opacity:0; transform:translateY(14px) scale(.97)} to{opacity:1; transform:none} }
+  h1 { font-size:2.3rem; line-height:1.05; margin:0; text-transform:uppercase; text-shadow:3px 3px 0 #0006; }
+  h1 em { color:var(--gold); font-style:normal; }
+  h2 { font-size:1.5rem; margin:0; }
+  p { margin:0; font-size:1.1rem; line-height:1.4; }
+  .stamp { display:inline-block; align-self:center; border:3px solid var(--pink); color:var(--pink); padding:4px 14px; border-radius:8px;
+    font-weight:900; letter-spacing:3px; transform:rotate(-6deg); text-transform:uppercase; background:#0003; }
+  .big { font-size:4.5rem; }
+  .who { font-size:2rem; font-weight:900; color:var(--gold); text-shadow:2px 2px 0 #0006; }
+  button { font:inherit; font-weight:800; cursor:pointer; border:0; border-radius:16px; padding:14px 22px; font-size:1.15rem;
+    color:var(--ink); background:var(--gold); box-shadow:0 5px 0 #b8901a; transition:transform .08s; }
+  button:active { transform:translateY(4px); box-shadow:0 1px 0 #b8901a; }
+  button.ghost { background:#ffffff22; color:#fff; box-shadow:none; font-size:.95rem; padding:8px 14px; }
+  button:disabled { opacity:.5; }
+  .code { display:flex; justify-content:center; gap:6px; flex-wrap:wrap; font-weight:900; font-size:1.05rem; }
+  .code span { min-width:44px; padding:8px 10px; border-radius:10px; background:#0004; border:2px dashed #fff6; letter-spacing:2px; }
+  .code span.got { background:var(--gold); color:var(--ink); border:2px solid var(--gold); animation:pop .5s; }
+  .prog { display:flex; gap:6px; justify-content:center; }
+  .prog i { width:30px; height:8px; border-radius:6px; background:#fff3; }
+  .prog i.done { background:var(--teal); }
+  .inv { min-height:2.2rem; font-size:1.6rem; letter-spacing:6px; text-align:center; }
+  .tiles { display:flex; justify-content:center; gap:6px; flex-wrap:wrap; min-height:50px; }
+  .tile { width:46px; height:54px; border-radius:12px; font-size:1.5rem; padding:0; background:#fff; }
+  .slot { width:46px; height:54px; border-radius:12px; border:3px dashed #fff8; display:flex; align-items:center; justify-content:center;
+    font-size:1.5rem; font-weight:900; background:#0003; }
+  .slot.filled { background:var(--gold); color:var(--ink); border:3px solid var(--gold); }
+  .tiles.small .tile, .tiles.small .slot { width:34px; height:44px; font-size:1.2rem; }
+  .msg { min-height:1.5em; font-weight:800; color:var(--gold); }
+  .shake { animation:shake .35s; }
+  @keyframes shake { 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)} }
+  .card { background:#fff; color:var(--ink); border-radius:22px; padding:20px; box-shadow:0 8px 0 #0004; }
+  .card h1 { color:#e4572e; text-shadow:2px 2px 0 #ffd23f; }
+  .info { text-align:left; display:grid; gap:10px; margin-top:12px; }
+  .info div { background:#f4efff; border-radius:12px; padding:10px 14px; font-weight:700; }
+  .info small { display:block; color:#6b3fa0; text-transform:uppercase; letter-spacing:2px; font-size:.7rem; }
+  input[type=text] { font:inherit; width:100%; padding:12px; border-radius:12px; border:3px solid #cbb8ff; color:var(--ink); text-align:center; }
+  .pads { display:grid; grid-template-columns:1fr 1fr; gap:12px; max-width:320px; width:100%; margin:0 auto; }
+  .pad { height:100px; border-radius:22px; border:0; opacity:.55; box-shadow:0 6px 0 #0005; }
+  .pad.lit { opacity:1; filter:brightness(1.4); transform:scale(.96); box-shadow:0 0 30px #fff; }
+  .secretWord { font-size:2.6rem; font-weight:900; letter-spacing:6px; color:var(--ink); background:var(--gold); border-radius:16px; padding:14px 10px; box-shadow:0 6px 0 #b8901a; word-break:break-all; }
+  #bonusBtn { background:var(--pink); color:#fff; box-shadow:0 5px 0 #a8305a; animation:wob 1.6s infinite; }
+  canvas#fx { position:fixed; inset:0; pointer-events:none; z-index:10; }
+  #envelope { font-size:7rem; background:none; box-shadow:none; padding:0; animation:wob 1.2s infinite; }
+  @keyframes wob { 50%{transform:rotate(6deg) scale(1.05)} }
+  #arena { position:relative; height:300px; border-radius:20px; background:#0004; border:3px dashed #fff5; overflow:hidden; touch-action:manipulation; }
+  .star { position:absolute; font-size:2.6rem; line-height:1; padding:0; background:none; box-shadow:none; animation:twinkle .5s infinite alternate; }
+  @keyframes twinkle { to { transform:scale(1.2) rotate(12deg); } }
+  .clues { display:grid; gap:10px; }
+  .clue { display:flex; align-items:center; justify-content:space-between; gap:10px; background:#0004; border-radius:14px; padding:10px 14px; text-align:left; }
+  .dial { display:flex; flex-direction:column; align-items:center; gap:2px; }
+  .dial b { font-size:2rem; background:var(--gold); color:var(--ink); min-width:48px; border-radius:10px; padding:2px 0; text-align:center; }
+  .dial button.ghost { padding:2px 14px; font-size:.8rem; }
+  .cipher { font-size:2.4rem; font-weight:900; letter-spacing:8px; background:#0005; border-radius:14px; padding:10px; }
+  .abc { font-size:.85rem; word-break:break-all; letter-spacing:2px; background:#0004; border-radius:10px; padding:8px; line-height:1.7; }
+  #conste { width:100%; max-width:320px; margin:0 auto; background:#0004; border-radius:20px; border:3px dashed #fff5; touch-action:manipulation; }
+  #conste circle { fill:#fff; cursor:pointer; }
+  #conste text { font-weight:900; fill:var(--ink); pointer-events:none; text-anchor:middle; }
+  #conste line { stroke:var(--gold); stroke-width:4; stroke-linecap:round; }
+  .typed { min-height:5.5em; }
+  .count { font-size:7rem; font-weight:900; color:var(--gold); text-shadow:4px 4px 0 #0006; animation:pop .4s; }
+</style>
+</head>
+<body>
+<div class="stars"></div>
+<canvas id="fx"></canvas>
+<main>
+
+  <!-- INTRO -->
+  <section class="screen on" id="s0">
+    <span class="stamp">Top Secret</span>
+    <div class="big">&#128373;&#65039;</div>
+    <h1>Secret <em>Mission</em></h1>
+    <p>A mysterious message has arrived. It is for the eyes of</p>
+    <div class="who" id="introWho"></div>
+    <p><b>ONLY.</b> Shhh! Don't tell anyone else.</p>
+    <button id="start"></button>
+  </section>
+
+  <!-- BRIEFING -->
+  <section class="screen" id="sB">
+    <span class="stamp">Briefing</span>
+    <div class="big" id="bIcon">&#128236;</div>
+    <p class="typed" id="bTxt"></p>
+    <button id="bNext">Next</button>
+  </section>
+
+  <!-- PUZZLES -->
+  <section class="screen" id="p1">
+    <div class="prog"></div><div class="inv"></div>
+    <h2>Puzzle 1: Scrambled!</h2>
+    <p id="p1Txt"></p>
+    <div class="tiles" id="slots1"></div>
+    <div class="tiles" id="pool1"></div>
+    <div class="msg" id="msg1"></div>
+    <div><button class="ghost" id="reset1">Start again</button></div>
+  </section>
+
+  <section class="screen" id="p2">
+    <div class="prog"></div><div class="inv"></div>
+    <h2>Puzzle 2: Star Catcher</h2>
+    <p id="p2Txt"></p>
+    <div class="msg" id="starCount"></div>
+    <div id="arena"></div>
+    <div><button id="go2">Start</button></div>
+  </section>
+
+  <section class="screen" id="p3">
+    <div class="prog"></div><div class="inv"></div>
+    <h2>Puzzle 3: Crack the Safe</h2>
+    <p>Answer each question with a number to open the safe.</p>
+    <div class="clues" id="clues3"></div>
+    <div class="msg" id="msg3"></div>
+    <div><button id="open3">&#128274; Open the safe</button></div>
+  </section>
+
+  <section class="screen" id="p4">
+    <div class="prog"></div><div class="inv"></div>
+    <h2>Puzzle 4: Secret Code</h2>
+    <p id="p4Txt"></p>
+    <div class="cipher" id="cipherWord"></div>
+    <div class="abc">A B C D E F G H I J K L M N O P Q R S T U V W X Y Z</div>
+    <input type="text" id="cipherIn" placeholder="Type the real word" maxlength="12" autocomplete="off">
+    <div class="msg" id="msg4"></div>
+    <div><button id="chk4">Check</button> <button class="ghost" id="hint4">Hint</button></div>
+  </section>
+
+  <section class="screen" id="p5">
+    <div class="prog"></div><div class="inv"></div>
+    <h2>Puzzle 5: Connect the Stars</h2>
+    <p id="p5Txt"></p>
+    <svg id="conste" viewBox="0 0 300 300"></svg>
+    <div class="msg" id="msg5"></div>
+  </section>
+
+  <!-- CLUE CARD -->
+  <section class="screen" id="sc">
+    <span class="stamp">Clue unlocked!</span>
+    <div class="big" id="cIcon"></div>
+    <h2 id="cTitle"></h2>
+    <p id="cTxt"></p>
+    <div class="code" id="codeC"></div>
+    <button id="cNext">Next puzzle</button>
+  </section>
+
+  <!-- ENVELOPE -->
+  <section class="screen" id="s4">
+    <h2>Code cracked!</h2>
+    <div class="code" id="codeAll"></div>
+    <p id="envTxt"></p>
+    <button id="envelope" aria-label="Open the envelope">&#128140;</button>
+  </section>
+
+  <!-- COUNTDOWN -->
+  <section class="screen" id="sCount"><div class="count" id="countN">3</div></section>
+
+  <!-- REVEAL -->
+  <section class="screen" id="s5">
+    <div class="card">
+      <div style="font-size:2.6rem">&#127908;&#127775;&#127914;</div>
+      <p style="font-weight:700; color:var(--ink)" id="dear"></p>
+      <h1>The Great Talent Show!</h1>
+      <div class="info">
+        <div><small>When</small>Wednesday 23 December &middot; 7:30pm</div>
+        <div><small>Where</small>A secret location. More clues coming soon!</div>
+        <div><small>Who</small>Every kid (and brave grown-ups!)</div>
+      </div>
+    </div>
+    <div class="card" style="text-align:center">
+      <div style="font-size:2.4rem">&#127917;&#10024;</div>
+      <h1 style="font-size:2rem">Be prepared!</h1>
+      <p style="font-weight:700; margin-top:8px">Start thinking about your act. Sing, dance, tell jokes, do magic... it's your time to shine!</p>
+    </div>
+    <button id="bonusBtn">&#128274; Bonus mission: get your secret word</button>
+    <button class="ghost" id="again">Play again</button>
+  </section>
+
+  <!-- BONUS GAME -->
+  <section class="screen" id="sBonus">
+    <span class="stamp">Bonus Mission</span>
+    <h2>Copy the Lights</h2>
+    <p id="memTxt"></p>
+    <div class="pads" id="pads"></div>
+    <div class="msg" id="msgB"></div>
+    <div><button id="goB">Start</button></div>
+  </section>
+
+  <!-- SECRET WORD -->
+  <section class="screen" id="sSecret">
+    <span class="stamp">Top Secret</span>
+    <div class="big">&#128273;</div>
+    <h2 id="secretHead"></h2>
+    <div class="secretWord" id="secretWord"></div>
+    <p><b>Keep this word safe and tell NO ONE.</b> It's needed for something later, at the final reveal on the day. Remember it!</p>
+    <p style="opacity:.85; font-size:.95rem">Tip: whisper it to yourself three times, or write it somewhere only you know.</p>
+    <button class="ghost" id="backInv">Back to my invitation</button>
+  </section>
+</main>
+
+<script>
+const CFG = {"who": "Liam", "plural": false, "secret": "SHINE", "rounds": 6, "word": "DANCING", "wordHint": "moving your body to the beat.", "stars": 20, "spawn": 420, "life": 1000, "shift": 5, "labels": ["3²−8", "√4", "12÷4", "2³−4", "25÷5"], "labelHint": "Solve each sum to find the number, then tap the dots in order, <b>1 to 5</b>, to draw a shape in the sky.", "safe": [["What is 7 × 8 ÷ 4 − 5?", 9], ["How many sides does an octagon have, minus 3?", 5], ["What is the square root of 49?", 7]]};
+const $ = s => document.querySelector(s);
+const show = id => { document.querySelectorAll('.screen').forEach(e => e.classList.remove('on')); $(id).classList.add('on'); window.scrollTo(0,0); drawProg(); };
+const WHO = CFG.who, PL = CFG.plural, TITLE = PL ? 'Agents' : 'Agent';
+
+/* ---- tiny sound (WebAudio, no files) ---- */
+let ac;
+function beep(f=520, d=.12, type='sine', v=.15) {
+  try { ac = ac || new (window.AudioContext||window.webkitAudioContext)();
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.value = f; g.gain.value = v;
+    o.connect(g); g.connect(ac.destination); o.start();
+    g.gain.exponentialRampToValueAtTime(.0001, ac.currentTime + d); o.stop(ac.currentTime + d);
+  } catch(e){}
+}
+const win = () => [523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.18,'triangle'), i*110));
+
+/* ---- state ---- */
+const found = [];
+const BANNER = ['YOU','ARE','INVITED','TO','?????'];
+const ITEMS = ['\u{1F3A4}','\u{1F3A9}','\u{1F39F}️','\u{1F526}','\u{1F31F}'];
+const CLUES = [
+  ['A microphone!',   'Someone has been practising. Something is being planned, and it involves YOU.'],
+  ['A magician’s hat!', 'Whatever is happening, it needs performers. Hmm... who could they be?'],
+  ['A golden ticket!', 'Tickets mean one thing: a big event is coming. Keep going, the code is filling in.'],
+  ['A spotlight!',    'Somebody is about to stand in it. Maybe even you. One puzzle left...'],
+  ['A shining star!', 'The code is almost complete. The envelope is waiting for you.']
+];
+const ORDER = ['p1','p2','p3','p4','p5'];
+
+function renderCode(el, upto) {
+  el.innerHTML = '';
+  BANNER.forEach((w,i) => {
+    const s = document.createElement('span');
+    const open = i < upto;
+    s.textContent = open ? w : '?'.repeat(w.length);
+    if (open) s.className = 'got';
+    el.appendChild(s);
+  });
+}
+function drawProg() {
+  document.querySelectorAll('.prog').forEach(p => { p.innerHTML = ORDER.map((_,i)=>`<i class="${i<found.length?'done':''}"></i>`).join(''); });
+  document.querySelectorAll('.inv').forEach(p => p.textContent = found.map(i=>ITEMS[i]).join(' '));
+}
+function solved() {
+  const i = found.length; found.push(i);
+  const [t,x] = CLUES[i];
+  $('#cIcon').textContent = ITEMS[i]; $('#cTitle').textContent = t; $('#cTxt').textContent = x;
+  renderCode($('#codeC'), found.length);
+  $('#cNext').textContent = found.length === ORDER.length ? 'Open the final envelope' : 'Next puzzle';
+  win(); show('#sc');
+}
+$('#cNext').onclick = () => {
+  beep(600);
+  if (found.length === ORDER.length) { renderCode($('#codeAll'), 4); show('#s4'); }
+  else show('#'+ORDER[found.length]);
+};
+
+/* ---- personalised text ---- */
+$('#introWho').textContent = WHO;
+$('#start').textContent = (PL ? 'We are ' : 'I am ') + WHO;
+$('#dear').textContent = `Dear ${WHO}, you are invited to...`;
+$('#envTxt').textContent = `One last thing, ${WHO}. Open the envelope to find out what it's all about...`;
+$('#p1Txt').textContent = 'Tap the letters in the right order. Hint: ' + CFG.wordHint;
+$('#p2Txt').innerHTML = `Stars are popping up! Tap <b>${CFG.stars} stars</b> before they vanish.`;
+$('#starCount').textContent = `Stars: 0 / ${CFG.stars}`;
+$('#p5Txt').innerHTML = CFG.labelHint;
+
+/* ---- briefing ---- */
+const BRIEF = [
+  ['\u{1F4EC}', `Welcome, ${TITLE} ${WHO}. A secret envelope has been delivered, and it is for ${PL ? 'the two of you' : 'you'} ONLY.`],
+  ['\u{1F512}', 'It is locked with a secret code. Only someone clever enough can open it. Remember: tell no one!'],
+  ['\u{1F9E9}', `To crack the code you must solve 5 puzzles. Each one gives you a clue.${PL ? ' Work together as a team!' : ''} Are you ready?`]
+];
+let bi = 0;
+function briefing(i) { bi = i; const [ic,t] = BRIEF[i]; $('#bIcon').textContent = ic;
+  $('#bTxt').textContent = t; $('#bNext').textContent = i===BRIEF.length-1 ? "Let's go!" : 'Next'; show('#sB'); }
+$('#start').onclick = () => { beep(660); briefing(0); };
+$('#bNext').onclick = () => { beep(500); if (bi < BRIEF.length-1) briefing(bi+1); else show('#p1'); };
+
+/* ---- puzzle 1: unscramble ---- */
+function wordPuzzle(answer, slotsEl, poolEl, msgEl, resetBtn, onSolved) {
+  let picked, letters;
+  if (answer.length > 7) { slotsEl.classList.add('small'); poolEl.classList.add('small'); }
+  function init() {
+    picked = [];
+    letters = answer.split('').map((c,i)=>({c,i,used:false}));
+    do { letters.sort(()=>Math.random()-.5); } while (letters.map(l=>l.c).join('')===answer);
+    msgEl.textContent = ''; draw();
+  }
+  function draw() {
+    slotsEl.innerHTML = '';
+    for (let i=0;i<answer.length;i++){ const d=document.createElement('div'); d.className='slot'+(picked[i]?' filled':''); d.textContent=picked[i]?picked[i].c:''; slotsEl.appendChild(d); }
+    poolEl.innerHTML = '';
+    letters.forEach(l => { const b=document.createElement('button'); b.className='tile'; b.textContent=l.c; b.disabled=l.used;
+      b.onclick=()=>{ l.used=true; picked.push(l); beep(400+picked.length*40,.08); draw(); check(); }; poolEl.appendChild(b); });
+  }
+  function check() {
+    if (picked.length < answer.length) return;
+    if (picked.map(l=>l.c).join('') === answer) { msgEl.textContent='Correct!'; setTimeout(onSolved, 700); }
+    else { msgEl.textContent='Not quite, try again!'; slotsEl.classList.add('shake'); beep(180,.25,'sawtooth');
+      setTimeout(()=>{ slotsEl.classList.remove('shake'); init(); }, 700); }
+  }
+  resetBtn.onclick = init; init();
+}
+wordPuzzle(CFG.word, $('#slots1'), $('#pool1'), $('#msg1'), $('#reset1'), solved);
+
+/* ---- puzzle 2: star catcher ---- */
+const arena=$('#arena'); let caught=0, spawner=null;
+function stopStars(){ clearInterval(spawner); spawner=null; arena.innerHTML=''; }
+$('#go2').onclick = () => {
+  stopStars(); caught=0; $('#starCount').textContent=`Stars: 0 / ${CFG.stars}`; $('#go2').style.display='none';
+  spawner = setInterval(() => {
+    const st=document.createElement('button'); st.className='star'; st.textContent='⭐';
+    st.style.left=Math.random()*(arena.clientWidth-50)+'px'; st.style.top=Math.random()*(arena.clientHeight-50)+'px';
+    st.addEventListener('pointerdown', e => { e.preventDefault(); if(!st.parentNode) return; st.remove(); caught++; beep(500+caught*30,.1,'triangle');
+      $('#starCount').textContent=`Stars: ${caught} / ${CFG.stars}`;
+      if(caught>=CFG.stars){ stopStars(); $('#starCount').textContent='Got them all!'; setTimeout(solved,700); } });
+    arena.appendChild(st); setTimeout(()=>st.remove(), CFG.life);
+  }, CFG.spawn);
+};
+
+/* ---- puzzle 3: safe ---- */
+const combo = CFG.safe.map(x=>x[1]), dials=[0,0,0];
+CFG.safe.forEach(([q],d) => {
+  const row=document.createElement('div'); row.className='clue';
+  row.innerHTML = `<span>${q}</span><div class="dial"><button class="ghost" data-d="${d}" data-s="1">&#9650;</button><b id="dg${d}">0</b><button class="ghost" data-d="${d}" data-s="-1">&#9660;</button></div>`;
+  $('#clues3').appendChild(row);
+});
+document.querySelectorAll('.dial button').forEach(b => b.onclick = () => {
+  const d=+b.dataset.d; dials[d]=(dials[d]+ +b.dataset.s+10)%10; $('#dg'+d).textContent=dials[d]; beep(300+dials[d]*40,.06); });
+$('#open3').onclick = () => {
+  if (dials.every((v,i)=>v===combo[i])) { $('#msg3').textContent='Click! The safe opens!'; setTimeout(solved,700); }
+  else { $('#msg3').textContent='Locked. Check your answers!'; beep(180,.3,'sawtooth'); $('#p3').classList.add('shake'); setTimeout(()=>$('#p3').classList.remove('shake'),400); }
+};
+
+/* ---- puzzle 4: cipher (answer STAGE) ---- */
+const A = 'STAGE', K = CFG.shift;
+const enc = A.split('').map(c => String.fromCharCode((c.charCodeAt(0)-65+K)%26+65)).join('');
+$('#cipherWord').textContent = enc;
+$('#p4Txt').innerHTML = `This word is in spy code! To crack it, change each letter to the one <b>${K===1?'just before it':K+' places before it'}</b> in the alphabet. (${String.fromCharCode(65+K)} becomes A, ${String.fromCharCode(66+K)} becomes B...)`;
+$('#chk4').onclick = () => {
+  if ($('#cipherIn').value.trim().toUpperCase() === A) { $('#msg4').textContent='Decoded!'; setTimeout(solved,700); }
+  else { $('#msg4').textContent=`Not yet. Move each letter back ${K===1?'by one':K+' places'}!`; beep(180,.3,'sawtooth'); }
+};
+$('#hint4').onclick = () => { $('#msg4').textContent = `${enc[0]} goes back to ${A[0]}. The word starts with ${A[0]}!`; };
+$('#cipherIn').addEventListener('keydown', e => { if (e.key==='Enter') $('#chk4').click(); });
+
+/* ---- puzzle 5: connect the stars (pentagram) ---- */
+const svg = $('#conste'), NS='http://www.w3.org/2000/svg';
+const pts = [0,1,2,3,4].map(k => { const a=(-90+72*k)*Math.PI/180; return [150+115*Math.cos(a), 155+115*Math.sin(a)]; });
+const visit = [0,2,4,1,3];
+let step = 0;
+function setupStars() {
+  svg.innerHTML=''; step=0; $('#msg5').textContent='';
+  visit.forEach((p,i) => {
+    const g=document.createElementNS(NS,'g');
+    const c=document.createElementNS(NS,'circle'); c.setAttribute('cx',pts[p][0]); c.setAttribute('cy',pts[p][1]); c.setAttribute('r',CFG.labels ? 24 : 20);
+    const t=document.createElementNS(NS,'text'); t.setAttribute('x',pts[p][0]); t.setAttribute('y',pts[p][1]+5); t.setAttribute('font-size',CFG.labels?13:16);
+    t.textContent = CFG.labels ? CFG.labels[i] : i+1;
+    g.append(c,t);
+    g.addEventListener('pointerdown', e => { e.preventDefault(); tapDot(i,c); });
+    svg.appendChild(g);
+  });
+}
+function line(a,b){ const l=document.createElementNS(NS,'line'); l.setAttribute('x1',a[0]);l.setAttribute('y1',a[1]);l.setAttribute('x2',b[0]);l.setAttribute('y2',b[1]); svg.insertBefore(l, svg.firstChild); }
+function tapDot(i,c){
+  if (i===step) { c.style.fill='#ffd23f'; beep(400+i*100,.15,'triangle');
+    if (step>0) line(pts[visit[step-1]], pts[visit[step]]);
+    step++;
+    if (step===5) { line(pts[visit[4]], pts[visit[0]]); $('#msg5').textContent='A STAR! Beautiful!'; setTimeout(solved,1200); } }
+  else if (i>step) { $('#msg5').textContent='Not that one! Find number '+(step+1); beep(180,.2,'sawtooth'); c.style.fill='#ff5d8f'; setTimeout(()=>c.style.fill='#fff',300); }
+}
+setupStars();
+
+/* ---- envelope, countdown, reveal ---- */
+$('#envelope').onclick = () => {
+  show('#sCount'); let n=3; $('#countN').textContent=n; beep(440,.2);
+  const t=setInterval(()=>{ n--; if(n>0){ $('#countN').textContent=n; beep(440+(3-n)*100,.2); }
+    else { clearInterval(t); win(); show('#s5'); confetti(); setTimeout(confetti,900); } },900); };
+/* ---- bonus game + secret word ---- */
+$('#memTxt').textContent = `Watch the pattern, then copy it. Get ${CFG.rounds} rounds right to win your secret word!`;
+const colors = ['#ff5d8f','#2ec4b6','#ffd23f','#7b6cff'], tones = [330,415,523,622];
+const pads = $('#pads'); let seq=[], pos=0, accepting=false, round=0;
+colors.forEach((c,i)=>{ const b=document.createElement('button'); b.className='pad'; b.style.background=c; b.onclick=()=>press(i); pads.appendChild(b); });
+const lit = (i,ms=450) => new Promise(r=>{ const p=pads.children[i]; p.classList.add('lit'); beep(tones[i],ms/1000,'triangle'); setTimeout(()=>{p.classList.remove('lit'); setTimeout(r,180);},ms); });
+async function playSeq(){ accepting=false; $('#msgB').textContent='Watch...'; await new Promise(r=>setTimeout(r,500));
+  for (const i of seq) await lit(i, CFG.rounds>5?320:450); accepting=true; pos=0; $('#msgB').textContent='Your turn!'; }
+function nextRound(){ round++; seq.push(Math.floor(Math.random()*4)); $('#memTxt').textContent=`Round ${round} of ${CFG.rounds}`; playSeq(); }
+async function press(i){ if(!accepting) return; await lit(i,200);
+  if (i!==seq[pos]) { accepting=false; $('#msgB').textContent='Oops! Try again.'; beep(180,.3,'sawtooth'); $('#goB').style.display=''; $('#goB').textContent='Try again'; return; }
+  pos++;
+  if (pos===seq.length) { accepting=false;
+    if (round===CFG.rounds) { $('#msgB').textContent='Perfect!'; win(); setTimeout(()=>{ revealSecret(); },1000); }
+    else { $('#msgB').textContent='Nice!'; setTimeout(nextRound,900); } } }
+$('#goB').onclick = () => { seq=[]; round=0; $('#goB').style.display='none'; nextRound(); };
+$('#bonusBtn').onclick = () => { beep(600); show('#sBonus'); };
+function revealSecret(){ $('#secretHead').textContent = `${PL?'Your':'Your'} secret word, ${WHO}:`; $('#secretWord').textContent = CFG.secret; show('#sSecret'); confetti(); }
+$('#backInv').onclick = () => show('#s5');
+$('#again').onclick = () => location.reload();
+
+/* ---- confetti ---- */
+const cv = $('#fx'), cx = cv.getContext('2d'); let parts=[], raf;
+function sz(){ cv.width=innerWidth; cv.height=innerHeight; } sz(); addEventListener('resize',sz);
+function confetti(){
+  for (let i=0;i<160;i++) parts.push({x:Math.random()*cv.width,y:-20-Math.random()*cv.height*.4,vx:(Math.random()-.5)*3,vy:2+Math.random()*4,
+    r:4+Math.random()*6,c:['#ffd23f','#ff5d8f','#2ec4b6','#7b6cff','#fff'][i%5],a:Math.random()*6,va:(Math.random()-.5)*.3});
+  if(!raf) loop();
+}
+function loop(){
+  cx.clearRect(0,0,cv.width,cv.height);
+  parts.forEach(p=>{ p.x+=p.vx; p.y+=p.vy; p.a+=p.va; cx.save(); cx.translate(p.x,p.y); cx.rotate(p.a); cx.fillStyle=p.c; cx.fillRect(-p.r,-p.r/2,p.r*2,p.r); cx.restore(); });
+  parts = parts.filter(p=>p.y<cv.height+20);
+  raf = parts.length ? requestAnimationFrame(loop) : (cx.clearRect(0,0,cv.width,cv.height), null);
+}
+</script>
+</body>
+</html>
