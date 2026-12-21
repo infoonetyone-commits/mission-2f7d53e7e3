@@ -104,7 +104,7 @@
 </div></div>
 
 <script>
-const CFG = {"relay":"https://vault-relay-fd6e1f.vercel.app/api/send","relayKey":"ad7832eb2ff291ddce37a070","base":"vault-c302cd0c94","salt":"d82ea5cb","hash":"2712355560357902","frags":[{"name":"Adult 1","text":"PIECE 1 of 5 - THE PRIZE: I wear the colour of sunshine and spend my life on journeys, but I never travel on my own. Gifts for six brave agents are tucked inside me."},{"name":"Adult 2","text":"PIECE 2 of 5 - THE RIDDLE: I have a handle and wheels, yet I am not a bike, a car or a skateboard. People fill me before every holiday."},{"name":"Adult 3","text":"PIECE 3 of 5 - THE PLACE: Do not search the garden, the car or the river. Your treasure sleeps indoors, far from the noise."},{"name":"Adult 4","text":"PIECE 4 of 5 - THE KEEPER: Find the one who built this vault, the real mastermind behind the mission. The treasure is waiting where they stay."},{"name":"Adult 5","text":"PIECE 5 of 5 - THE SPOT: Treasure likes to be near dreams. Find where the mastermind rests their head, then look BENEATH it."}]};
+const CFG = {"relay":"https://vault-relay-fd6e1f.vercel.app/api/send","relayKey":"ad7832eb2ff291ddce37a070","base":"vault-7k2","salt":"94870151","hash":"8779853820661235","frags":[{"name":"Adult 1","text":"PIECE 1 of 5 - THE PRIZE: I wear the colour of sunshine and spend my life on journeys, but I never travel on my own. Gifts for six brave agents are tucked inside me."},{"name":"Adult 2","text":"PIECE 2 of 5 - THE RIDDLE: I have a handle and wheels, yet I am not a bike, a car or a skateboard. People fill me before every holiday."},{"name":"Adult 3","text":"PIECE 3 of 5 - THE PLACE: Do not search the garden, the car or the river. Your treasure sleeps indoors, far from the noise."},{"name":"Adult 4","text":"PIECE 4 of 5 - THE KEEPER: Find the one who built this vault, the real mastermind behind the mission. The treasure is waiting where they stay."},{"name":"Adult 5","text":"PIECE 5 of 5 - THE SPOT: Treasure likes to be near dreams. Find where the mastermind rests their head, then look BENEATH it."}]};
 const $ = s => document.querySelector(s);
 
 /* ---------- sound ---------- */
@@ -119,7 +119,7 @@ function h53(str){ let h1=0xdeadbeef,h2=0x41c6ce57; for(let i=0;i<str.length;i++
   return String(4294967296*(2097151&h2)+(h1>>>0)); }
 
 /* ---------- settings (stored on this device) ---------- */
-const KEY='vault-settings-v6';
+const KEY='vault-settings-v7';
 const defaults = () => ({ base: CFG.base, frags: CFG.frags.map(f=>({...f})) });
 function load(){ try{ const s=JSON.parse(localStorage.getItem(KEY)); if(s&&s.base&&s.frags&&s.frags.length===5) return s; }catch(e){} return defaults(); }
 function store(s){ try{ localStorage.setItem(KEY, JSON.stringify(s)); }catch(e){} }
