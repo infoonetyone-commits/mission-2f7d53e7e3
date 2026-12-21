@@ -7,7 +7,7 @@
 <title>The Vault</title>
 <style>
   :root { --gold:#ffd23f; --steel:#9aa5b1; --dark:#12161c; }
-  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-select:none; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-select:none; touch-action:manipulation; }
   html,body { margin:0; height:100%; }
   body { font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif; color:#fff; overflow:hidden;
     background:radial-gradient(circle at 50% 30%, #2a3340, #0b0e12 70%); display:flex; align-items:center; justify-content:center; min-height:100dvh; }
@@ -25,12 +25,18 @@
   .brand { font-size:clamp(.9rem,3vw,1.4rem); letter-spacing:.35em; font-weight:900; color:var(--gold); text-shadow:0 2px 0 #000a; margin-top:1%; cursor:pointer; }
   .panel { margin-top:4%; width:100%; background:#0b0e12; border-radius:22px; border:5px solid #1a1f26; box-shadow:inset 0 0 25px #000, 0 0 0 3px #6b7682;
     padding:4% 3%; display:flex; justify-content:center; gap:3%; }
-  .wheel { flex:1; max-width:22%; display:flex; flex-direction:column; align-items:center; gap:6px; }
-  .arrow { width:100%; background:linear-gradient(#6d7885,#444c56); border:0; border-radius:12px; color:#fff; font-size:clamp(1rem,4vw,1.8rem); padding:6px 0; box-shadow:0 4px 0 #1a1f26; }
-  .arrow:active { transform:translateY(3px); box-shadow:0 1px 0 #1a1f26; }
-  .digit { width:100%; background:linear-gradient(#f4f4ef,#cfcfc6 50%,#f4f4ef); color:#14181d; border-radius:12px; text-align:center; font-size:clamp(2.2rem,10vw,4.6rem); font-weight:900; line-height:1.15; box-shadow:inset 0 0 12px #0008; }
-  .digit.tick { animation:tick .12s; }
-  @keyframes tick { 50% { transform:scale(1.08) } }
+  .wheel { flex:1; max-width:24%; display:flex; flex-direction:column; align-items:center; gap:6px; }
+  .win { position:relative; width:100%; aspect-ratio:1/1.5; border-radius:14px; overflow:hidden; background:linear-gradient(#f4f4ef,#cfcfc6 50%,#f4f4ef); box-shadow:inset 0 0 12px #0008; }
+  .win::before, .win::after { content:""; position:absolute; left:0; right:0; height:33.4%; pointer-events:none; z-index:2; }
+  .win::before { top:0; background:linear-gradient(#000b,#0000); }
+  .win::after { bottom:0; background:linear-gradient(#0000,#000b); }
+  .win .mid { position:absolute; left:0; right:0; top:33.3%; height:33.4%; border-top:3px solid var(--gold); border-bottom:3px solid var(--gold); z-index:3; pointer-events:none; }
+  .scroller { height:100%; overflow-y:scroll; scroll-snap-type:y mandatory; scrollbar-width:none; -webkit-overflow-scrolling:touch; touch-action:pan-y; overscroll-behavior:contain; }
+  .scroller::-webkit-scrollbar { display:none; }
+  .scroller .pad { height:33.4%; scroll-snap-align:none; }
+  .scroller .num { height:33.4%; display:flex; align-items:center; justify-content:center; scroll-snap-align:center; scroll-snap-stop:always;
+    color:#14181d; font-size:clamp(2rem,9vw,4.2rem); font-weight:900; cursor:pointer; }
+  .wname { font-size:clamp(.7rem,2.4vw,1.05rem); font-weight:900; color:var(--gold); text-align:center; line-height:1.15; min-height:2.4em; display:flex; align-items:center; justify-content:center; text-shadow:0 2px 0 #000a; }
   .handleWrap { margin-top:5%; display:flex; align-items:center; gap:6%; }
   #led { width:clamp(18px,4vw,30px); aspect-ratio:1; border-radius:50%; background:#a11; box-shadow:0 0 14px #f33, inset 0 0 4px #000; }
   #led.green { background:#1fd655; box-shadow:0 0 20px #3f6; }
@@ -72,7 +78,7 @@
     <div class="brand" id="brand">THE VAULT</div>
     <div class="panel" id="panel"></div>
     <div class="handleWrap"><div id="led"></div><button id="open">OPEN</button></div>
-    <div id="msg">Enter the 4-digit code</div>
+    <div id="msg">Each team sets their own number. Scroll the wheels!</div>
   </div>
 </div>
 
@@ -104,7 +110,7 @@
 </div></div>
 
 <script>
-const CFG = {"relay":"https://vault-relay-fd6e1f.vercel.app/api/send","relayKey":"ad7832eb2ff291ddce37a070","base":"7k2","salt":"fef16e2e","hash":"5378380343959516","frags":[{"name":"Adult 1","text":"PIECE 1 of 5 - THE PRIZE: I wear the colour of sunshine and spend my life on journeys, but I never travel on my own. Gifts for six brave agents are tucked inside me."},{"name":"Adult 2","text":"PIECE 2 of 5 - THE RIDDLE: I have a handle and wheels, yet I am not a bike, a car or a skateboard. People fill me before every holiday."},{"name":"Adult 3","text":"PIECE 3 of 5 - THE PLACE: Do not search the garden, the car or the river. Your treasure sleeps indoors, far from the noise."},{"name":"Adult 4","text":"PIECE 4 of 5 - THE KEEPER: Find the one who built this vault, the real mastermind behind the mission. The treasure is waiting where they stay."},{"name":"Adult 5","text":"PIECE 5 of 5 - THE SPOT: Treasure likes to be near dreams. Find where the mastermind rests their head, then look BENEATH it."}]};
+const CFG = {"relay":"https://vault-relay-fd6e1f.vercel.app/api/send","relayKey":"ad7832eb2ff291ddce37a070","base":"7k2","salt":"fd64bac6","hash":"2676986174616509","frags":[{"name":"Adult 1","text":"PIECE 1 of 5 - THE PRIZE: I wear the colour of sunshine and spend my life on journeys, but I never travel on my own. Gifts for six brave agents are tucked inside me."},{"name":"Adult 2","text":"PIECE 2 of 5 - THE RIDDLE: I have a handle and wheels, yet I am not a bike, a car or a skateboard. People fill me before every holiday."},{"name":"Adult 3","text":"PIECE 3 of 5 - THE PLACE: Do not search the garden, the car or the river. Your treasure sleeps indoors, far from the noise."},{"name":"Adult 4","text":"PIECE 4 of 5 - THE KEEPER: Find the one who built this vault, the real mastermind behind the mission. The treasure is waiting where they stay."},{"name":"Adult 5","text":"PIECE 5 of 5 - THE SPOT: Treasure likes to be near dreams. Find where the mastermind rests their head, then look BENEATH it."}]};
 const $ = s => document.querySelector(s);
 
 /* ---------- sound ---------- */
@@ -119,32 +125,39 @@ function h53(str){ let h1=0xdeadbeef,h2=0x41c6ce57; for(let i=0;i<str.length;i++
   return String(4294967296*(2097151&h2)+(h1>>>0)); }
 
 /* ---------- settings (stored on this device) ---------- */
-const KEY='vault-settings-v8';
+const KEY='vault-settings-v9';
 const defaults = () => ({ base: CFG.base, frags: CFG.frags.map(f=>({...f})) });
 function load(){ try{ const s=JSON.parse(localStorage.getItem(KEY)); if(s&&s.base&&s.frags&&s.frags.length===5) return s; }catch(e){} return defaults(); }
 function store(s){ try{ localStorage.setItem(KEY, JSON.stringify(s)); }catch(e){} }
 let S = load();
 const hasPlaceholder = () => S.frags.some(f => /EDIT/i.test(f.text));
 
-/* ---------- wheels ---------- */
-const digits=[0,0,0,0];
-const panel=$('#panel');
-for(let i=0;i<4;i++){
+/* ---------- wheels: one per kid group, in sentence order ---------- */
+const NAMES = ['Liam','Alisha','Chrisy & Shalom','Joshua & Zoey'];
+const panel=$('#panel'); const scrollers=[];
+NAMES.forEach((nm,i)=>{
   const w=document.createElement('div'); w.className='wheel';
-  w.innerHTML=`<button class="arrow" data-i="${i}" data-s="1">&#9650;</button><div class="digit" id="d${i}">0</div><button class="arrow" data-i="${i}" data-s="-1">&#9660;</button>`;
+  w.innerHTML=`<div class="win"><div class="mid"></div><div class="scroller" id="sc${i}"><div class="pad"></div>${[0,1,2,3,4,5,6,7,8,9].map(n=>`<div class="num" data-n="${n}">${n}</div>`).join('')}<div class="pad"></div></div></div><div class="wname">${nm.replace('&','&amp;')}</div>`;
   panel.appendChild(w);
-}
-function render(){ digits.forEach((v,i)=>{ const e=$('#d'+i); e.textContent=v; e.classList.remove('tick'); void e.offsetWidth; e.classList.add('tick'); }); }
-panel.addEventListener('click', e => { const b=e.target.closest('.arrow'); if(!b||locked||opened) return;
-  const i=+b.dataset.i; digits[i]=(digits[i]+ +b.dataset.s+10)%10; beep(300+digits[i]*45,.07,'square',.05); render(); });
-panel.addEventListener('click', e => { const d=e.target.closest('.digit'); if(!d||locked||opened) return; const i=+d.id.slice(1); digits[i]=(digits[i]+1)%10; beep(300+digits[i]*45,.07,'square',.05); render(); });
+  const sc=w.querySelector('.scroller'); scrollers.push(sc);
+  let last=0, tm;
+  sc.addEventListener('scroll',()=>{ clearTimeout(tm); tm=setTimeout(()=>{ const d=digitOf(sc); if(d!==last){ last=d; beep(300+d*45,.06,'square',.05); } },60); });
+  sc.addEventListener('click',e=>{ const n=e.target.closest('.num'); if(!n||locked||opened) return; sc.scrollTo({top:+n.dataset.n*rowH(sc),behavior:'smooth'}); });
+});
+function rowH(sc){ const n=sc.querySelector('.num'); return n?n.offsetHeight:1; }
+function digitOf(sc){ return Math.max(0,Math.min(9,Math.round(sc.scrollTop/rowH(sc)))); }
+function currentDigits(){ return scrollers.map(digitOf); }
+function resetWheels(){ scrollers.forEach(sc=>sc.scrollTo({top:0})); }
+/* no double-tap or pinch zoom */
+document.addEventListener('dblclick',e=>e.preventDefault());
+['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault()));
 
 /* ---------- attempts, lockout ---------- */
 let tries=0, locked=false, opened=false;
 function setMsg(t){ $('#msg').textContent=t; }
 $('#open').onclick = () => {
   if(locked||opened) return;
-  if(h53(digits.join('')+CFG.salt)===CFG.hash){ unlock(); return; }
+  if(h53(currentDigits().join('')+CFG.salt)===CFG.hash){ unlock(); return; }
   tries++; beep(150,.4,'sawtooth',.15); $('#door').classList.remove('shake'); void $('#door').offsetWidth; $('#door').classList.add('shake');
   if(tries>=3){ lockout(); } else { setMsg(`Wrong code! ${3-tries} ${3-tries===1?'try':'tries'} left.`); }
 };
@@ -160,7 +173,7 @@ function unlock(){
   sendAll();
 }
 $('#forceOpen').onclick = () => { $('#admin').classList.remove('on'); if(!opened) unlock(); };
-$('#relock').onclick = () => { opened=false; tries=0; $('#door').classList.remove('open'); $('#led').classList.remove('green'); setMsg('Enter the 4-digit code'); $('#admin').classList.remove('on'); };
+$('#relock').onclick = () => { opened=false; tries=0; $('#door').classList.remove('open'); $('#led').classList.remove('green'); setMsg('Each team sets their own number. Scroll the wheels!'); resetWheels(); $('#admin').classList.remove('on'); };
 
 /* ---------- ntfy ---------- */
 function topicFor(i){ return `${S.base}${'abcde'[i]}-${i+1}`; }
@@ -217,7 +230,6 @@ function loop(){ cx.clearRect(0,0,cv.width,cv.height); parts.forEach(p=>{p.x+=p.
   parts=parts.filter(p=>p.y<cv.height+20); raf=parts.length?requestAnimationFrame(loop):(cx.clearRect(0,0,cv.width,cv.height),null); }
 
 try{ fetch(CFG.relay,{method:'OPTIONS'}).catch(()=>{}); }catch(e){}
-render();
 if(hasPlaceholder()) $('#dot').style.display='block';
 </script>
 </body>
