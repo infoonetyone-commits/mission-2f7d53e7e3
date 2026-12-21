@@ -104,7 +104,7 @@
 </div></div>
 
 <script>
-const CFG = {"base":"vault-c302cd0c94","salt":"ad9013cd","hash":"1161379493131554","frags":[{"name":"Adult 1","text":"PIECE 1 of 5 - WHAT: Look for a bright YELLOW suitcase. It holds treasure for six brave agents."},{"name":"Adult 2","text":"PIECE 2 of 5 - LOOK: It looks like ordinary luggage, so it could be hiding in plain sight."},{"name":"Adult 3","text":"PIECE 3 of 5 - WHERE (inside or outside): EDIT ME"},{"name":"Adult 4","text":"PIECE 4 of 5 - WHERE (landmark nearby): EDIT ME"},{"name":"Adult 5","text":"PIECE 5 of 5 - WHERE (exact spot): EDIT ME"}]};
+const CFG = {"relay":"https://vault-relay-fd6e1f.vercel.app/api/send","relayKey":"ad7832eb2ff291ddce37a070","base":"vault-c302cd0c94","salt":"5912c473","hash":"1459976529799037","frags":[{"name":"Adult 1","text":"PIECE 1 of 5 - WHAT: Look for a bright YELLOW suitcase. It holds treasure for six brave agents."},{"name":"Adult 2","text":"PIECE 2 of 5 - LOOK: It looks like ordinary luggage, so it could be hiding in plain sight."},{"name":"Adult 3","text":"PIECE 3 of 5 - WHERE (inside or outside): EDIT ME"},{"name":"Adult 4","text":"PIECE 4 of 5 - WHERE (landmark nearby): EDIT ME"},{"name":"Adult 5","text":"PIECE 5 of 5 - WHERE (exact spot): EDIT ME"}]};
 const $ = s => document.querySelector(s);
 
 /* ---------- sound ---------- */
@@ -165,19 +165,12 @@ $('#relock').onclick = () => { opened=false; tries=0; $('#door').classList.remov
 /* ---------- ntfy ---------- */
 function topicFor(i){ return `${S.base}-${i+1}`; }
 function bodyFor(i){ return `${S.frags[i].text}\n\nGive this piece to the agents only when they come and ask you. You may ask them a small question first!`; }
-/* ntfy.sh blocks browser POSTs (any request with an Origin or Referer header), so we publish with a plain GET
-   that sends neither, then confirm by polling the topic (reading is allowed). */
+/* ntfy.sh refuses messages sent straight from a web page, so alerts go through a tiny relay that forwards them. */
 async function sendOne(i, title, message){
-  const topic = topicFor(i);
-  const q = new URLSearchParams({ title, message, priority:'4', tags:'key' });
-  await fetch(`https://ntfy.sh/${topic}/publish?${q}`, { mode:'no-cors', referrerPolicy:'no-referrer', cache:'no-store' });
-  await new Promise(r=>setTimeout(r,1200));
-  try {
-    const r = await fetch(`https://ntfy.sh/${topic}/json?poll=1&since=3m`, { cache:'no-store' });
-    const lines = (await r.text()).split('\n').filter(Boolean).map(l=>JSON.parse(l));
-    if(!lines.some(m => m.event==='message' && m.message===message)) throw new Error('not delivered');
-    return 'ok';
-  } catch(e) { if(e.message==='not delivered') throw e; return 'unverified'; }
+  const r = await fetch(CFG.relay, { method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ key: CFG.relayKey, i: i+1, title, message }) });
+  if(!r.ok) throw new Error('HTTP '+r.status);
+  return 'ok';
 }
 async function sendAll(){
   if(hasPlaceholder()){ $('#afterMsg').textContent='The helpers have a secret message. Ask the Gamemaster for help!'; $('#dot').style.display='block'; return; }
