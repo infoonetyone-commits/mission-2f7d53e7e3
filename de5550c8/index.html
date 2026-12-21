@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>The Vault</title>
+<style>
+  :root { --gold:#ffd23f; --steel:#9aa5b1; --dark:#12161c; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-select:none; }
+  html,body { margin:0; height:100%; }
+  body { font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif; color:#fff; overflow:hidden;
+    background:radial-gradient(circle at 50% 30%, #2a3340, #0b0e12 70%); display:flex; align-items:center; justify-content:center; min-height:100dvh; }
+  #stage { width:min(92vw, 78vh, 640px); aspect-ratio:1/1.12; position:relative; perspective:1600px; }
+  #interior { position:absolute; inset:0; border-radius:34px; background:radial-gradient(circle, #ffe9a8, #c98a1b 70%, #5a3a05);
+    display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:6%; color:#2b1a00; box-shadow:inset 0 0 60px #0008; }
+  #interior h1 { margin:0 0 2%; font-size:clamp(1.6rem,5.5vw,2.8rem); }
+  #interior p { margin:1% 0; font-size:clamp(1rem,3.2vw,1.5rem); font-weight:700; line-height:1.35; }
+  #interior .gifts { font-size:clamp(3rem,12vw,6rem); }
+  #door { position:absolute; inset:0; border-radius:34px; transform-origin:left center; transition:transform 1.6s cubic-bezier(.6,.05,.3,1);
+    background:linear-gradient(145deg,#59636f,#2d343d 55%,#434c57); border:6px solid #1a1f26; box-shadow:0 20px 60px #000c, inset 0 0 0 6px #7b8794, inset 0 0 40px #0009;
+    display:flex; flex-direction:column; align-items:center; justify-content:flex-start; padding:5% 6% 6%; backface-visibility:hidden; }
+  #door.open { transform:rotateY(-112deg); }
+  .bolt { position:absolute; width:4.5%; aspect-ratio:1; border-radius:50%; background:radial-gradient(circle at 35% 30%, #cfd6dd, #4b535c); box-shadow:0 2px 3px #000a; }
+  .brand { font-size:clamp(.9rem,3vw,1.4rem); letter-spacing:.35em; font-weight:900; color:var(--gold); text-shadow:0 2px 0 #000a; margin-top:1%; cursor:pointer; }
+  .panel { margin-top:4%; width:100%; background:#0b0e12; border-radius:22px; border:5px solid #1a1f26; box-shadow:inset 0 0 25px #000, 0 0 0 3px #6b7682;
+    padding:4% 3%; display:flex; justify-content:center; gap:3%; }
+  .wheel { flex:1; max-width:22%; display:flex; flex-direction:column; align-items:center; gap:6px; }
+  .arrow { width:100%; background:linear-gradient(#6d7885,#444c56); border:0; border-radius:12px; color:#fff; font-size:clamp(1rem,4vw,1.8rem); padding:6px 0; box-shadow:0 4px 0 #1a1f26; }
+  .arrow:active { transform:translateY(3px); box-shadow:0 1px 0 #1a1f26; }
+  .digit { width:100%; background:linear-gradient(#f4f4ef,#cfcfc6 50%,#f4f4ef); color:#14181d; border-radius:12px; text-align:center; font-size:clamp(2.2rem,10vw,4.6rem); font-weight:900; line-height:1.15; box-shadow:inset 0 0 12px #0008; }
+  .digit.tick { animation:tick .12s; }
+  @keyframes tick { 50% { transform:scale(1.08) } }
+  .handleWrap { margin-top:5%; display:flex; align-items:center; gap:6%; }
+  #led { width:clamp(18px,4vw,30px); aspect-ratio:1; border-radius:50%; background:#a11; box-shadow:0 0 14px #f33, inset 0 0 4px #000; }
+  #led.green { background:#1fd655; box-shadow:0 0 20px #3f6; }
+  #open { font:inherit; font-weight:900; letter-spacing:.12em; font-size:clamp(1.1rem,4vw,1.8rem); color:#2b1a00; background:linear-gradient(#ffe27a,#e0a915); border:0; border-radius:50px; padding:12px 38px; box-shadow:0 6px 0 #8a6200; }
+  #open:active { transform:translateY(5px); box-shadow:0 1px 0 #8a6200; }
+  #open:disabled { filter:grayscale(1); opacity:.6; }
+  #msg { margin-top:3%; min-height:2.6em; font-weight:800; font-size:clamp(.95rem,3.2vw,1.4rem); text-align:center; color:#ffd23f; }
+  .shake { animation:shake .45s; }
+  @keyframes shake { 20%{transform:translateX(-14px)} 40%{transform:translateX(14px)} 60%{transform:translateX(-9px)} 80%{transform:translateX(9px)} }
+  canvas#fx { position:fixed; inset:0; pointer-events:none; z-index:20; }
+  /* admin */
+  #admin { position:fixed; inset:0; background:#101418f2; z-index:30; overflow:auto; display:none; padding:16px; user-select:text; -webkit-user-select:text; }
+  #admin.on { display:block; }
+  #admin .box { max-width:760px; margin:0 auto; font-size:15px; }
+  #admin h2 { margin:14px 0 6px; color:var(--gold); }
+  #admin input, #admin textarea { width:100%; font:inherit; font-size:15px; padding:8px; border-radius:8px; border:1px solid #556; background:#1b2128; color:#fff; margin:3px 0 8px; }
+  #admin textarea { min-height:60px; }
+  #admin button { font:inherit; font-weight:800; padding:10px 14px; border-radius:10px; border:0; margin:3px 4px 3px 0; background:var(--gold); color:#2b1a00; }
+  #admin button.sec { background:#334; color:#fff; }
+  #admin .warn { background:#5a1d1d; border-radius:8px; padding:8px; margin:8px 0; }
+  #admin .ok { background:#17421f; border-radius:8px; padding:8px; margin:8px 0; }
+  #admin code { background:#000; padding:1px 5px; border-radius:4px; }
+  .dot { position:fixed; top:8px; right:8px; width:10px; height:10px; border-radius:50%; background:#f33; z-index:25; display:none; }
+</style>
+</head>
+<body>
+<div class="dot" id="dot"></div>
+<canvas id="fx"></canvas>
+
+<div id="stage">
+  <div id="interior">
+    <div class="gifts">&#127873;&#127775;&#127873;</div>
+    <h1>THE VAULT IS OPEN!</h1>
+    <p id="afterMsg"></p>
+  </div>
+  <div id="door">
+    <div class="bolt" style="top:3%;left:3%"></div><div class="bolt" style="top:3%;right:3%"></div>
+    <div class="bolt" style="bottom:3%;left:3%"></div><div class="bolt" style="bottom:3%;right:3%"></div>
+    <div class="brand" id="brand">THE VAULT</div>
+    <div class="panel" id="panel"></div>
+    <div class="handleWrap"><div id="led"></div><button id="open">OPEN</button></div>
+    <div id="msg">Enter the 4-digit code</div>
+  </div>
+</div>
+
+<!-- ADMIN (grown-ups only: press and hold THE VAULT title for 2 seconds) -->
+<div id="admin"><div class="box">
+  <h1 style="margin:0">Grown-up setup</h1>
+  <div id="status"></div>
+
+  <h2>1. Alert topics</h2>
+  <p>Each adult installs the free <b>ntfy</b> app (iPhone or Android), taps <b>+</b>, and subscribes to <b>their own</b> topic below. Keep these private.</p>
+  <label>Topic base name</label><input id="base">
+  <div id="topicList"></div>
+
+  <h2>2. Clue pieces (one per adult)</h2>
+  <p>These are what each adult's phone receives when the safe opens. Edit the hiding-spot ones.</p>
+  <div id="fragEditors"></div>
+  <button id="save">Save</button> <button class="sec" id="reset">Reset to defaults</button>
+
+  <h2>3. Test and fallback</h2>
+  <button id="testSend" class="sec">Send a test alert to all 5</button>
+  <button id="showClues" class="sec">Show all clue pieces here</button>
+  <div id="log"></div>
+  <div id="clueView"></div>
+
+  <h2>4. Safe controls</h2>
+  <button id="forceOpen" class="sec">Open the safe now (skip code)</button>
+  <button id="relock" class="sec">Close the safe again</button>
+  <button id="closeAdmin">Close this screen</button>
+</div></div>
+
+<script>
+const CFG = {"base":"vault-c302cd0c94","salt":"6001d11a","hash":"5298575587058733","frags":[{"name":"Adult 1","text":"PIECE 1 of 5 - WHAT: Look for a bright YELLOW suitcase. It holds treasure for six brave agents."},{"name":"Adult 2","text":"PIECE 2 of 5 - LOOK: It looks like ordinary luggage, so it could be hiding in plain sight."},{"name":"Adult 3","text":"PIECE 3 of 5 - WHERE (inside or outside): EDIT ME"},{"name":"Adult 4","text":"PIECE 4 of 5 - WHERE (landmark nearby): EDIT ME"},{"name":"Adult 5","text":"PIECE 5 of 5 - WHERE (exact spot): EDIT ME"}]};
+const $ = s => document.querySelector(s);
+
+/* ---------- sound ---------- */
+let ac;
+function beep(f=520,d=.12,type='sine',v=.12){ try{ ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+  const o=ac.createOscillator(),g=ac.createGain(); o.type=type;o.frequency.value=f;g.gain.value=v; o.connect(g);g.connect(ac.destination);o.start();
+  g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d); o.stop(ac.currentTime+d);}catch(e){} }
+
+/* ---------- hash ---------- */
+function h53(str){ let h1=0xdeadbeef,h2=0x41c6ce57; for(let i=0;i<str.length;i++){const ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677);}
+  h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909); h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
+  return String(4294967296*(2097151&h2)+(h1>>>0)); }
+
+/* ---------- settings (stored on this device) ---------- */
+const KEY='vault-settings-v1';
+const defaults = () => ({ base: CFG.base, frags: CFG.frags.map(f=>({...f})) });
+function load(){ try{ const s=JSON.parse(localStorage.getItem(KEY)); if(s&&s.base&&s.frags&&s.frags.length===5) return s; }catch(e){} return defaults(); }
+function store(s){ try{ localStorage.setItem(KEY, JSON.stringify(s)); }catch(e){} }
+let S = load();
+const hasPlaceholder = () => S.frags.some(f => /EDIT/i.test(f.text));
+
+/* ---------- wheels ---------- */
+const digits=[0,0,0,0];
+const panel=$('#panel');
+for(let i=0;i<4;i++){
+  const w=document.createElement('div'); w.className='wheel';
+  w.innerHTML=`<button class="arrow" data-i="${i}" data-s="1">&#9650;</button><div class="digit" id="d${i}">0</div><button class="arrow" data-i="${i}" data-s="-1">&#9660;</button>`;
+  panel.appendChild(w);
+}
+function render(){ digits.forEach((v,i)=>{ const e=$('#d'+i); e.textContent=v; e.classList.remove('tick'); void e.offsetWidth; e.classList.add('tick'); }); }
+panel.addEventListener('click', e => { const b=e.target.closest('.arrow'); if(!b||locked||opened) return;
+  const i=+b.dataset.i; digits[i]=(digits[i]+ +b.dataset.s+10)%10; beep(300+digits[i]*45,.07,'square',.05); render(); });
+panel.addEventListener('click', e => { const d=e.target.closest('.digit'); if(!d||locked||opened) return; const i=+d.id.slice(1); digits[i]=(digits[i]+1)%10; beep(300+digits[i]*45,.07,'square',.05); render(); });
+
+/* ---------- attempts, lockout ---------- */
+let tries=0, locked=false, opened=false;
+function setMsg(t){ $('#msg').textContent=t; }
+$('#open').onclick = () => {
+  if(locked||opened) return;
+  if(h53(digits.join('')+CFG.salt)===CFG.hash){ unlock(); return; }
+  tries++; beep(150,.4,'sawtooth',.15); $('#door').classList.remove('shake'); void $('#door').offsetWidth; $('#door').classList.add('shake');
+  if(tries>=3){ lockout(); } else { setMsg(`Wrong code! ${3-tries} ${3-tries===1?'try':'tries'} left.`); }
+};
+function lockout(){ locked=true; tries=0; $('#open').disabled=true; let n=10; setMsg(`ALARM! Locked for ${n} seconds...`);
+  const t=setInterval(()=>{ n--; if(n>0){ setMsg(`ALARM! Locked for ${n} seconds...`); beep(200,.15,'square',.08);} else { clearInterval(t); locked=false; $('#open').disabled=false; setMsg('Try again. Think carefully, agents!'); } },1000); }
+
+/* ---------- unlock ---------- */
+function unlock(){
+  opened=true; $('#led').classList.add('green'); setMsg('CODE ACCEPTED');
+  [523,659,784,1047,1319].forEach((f,i)=>setTimeout(()=>beep(f,.2,'triangle',.14),i*120));
+  setTimeout(()=>{ $('#door').classList.add('open'); confetti(); setTimeout(confetti,900); },700);
+  $('#afterMsg').textContent='Sending a secret message to the 5 helpers...';
+  setTimeout(sendAll, 1500);
+}
+$('#forceOpen').onclick = () => { $('#admin').classList.remove('on'); if(!opened) unlock(); };
+$('#relock').onclick = () => { opened=false; tries=0; $('#door').classList.remove('open'); $('#led').classList.remove('green'); setMsg('Enter the 4-digit code'); $('#admin').classList.remove('on'); };
+
+/* ---------- ntfy ---------- */
+function topicFor(i){ return `${S.base}-${i+1}`; }
+function bodyFor(i){ return `${S.frags[i].text}\n\nGive this piece to the agents only when they come and ask you. You may ask them a small question first!`; }
+async function sendOne(i, title, message){
+  const r = await fetch('https://ntfy.sh/', { method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ topic: topicFor(i), title, message, priority:4, tags:['key'] }) });
+  if(!r.ok) throw new Error('HTTP '+r.status); }
+async function sendAll(){
+  if(hasPlaceholder()){ $('#afterMsg').textContent='The helpers have a secret message. Ask the Gamemaster for help!'; $('#dot').style.display='block'; return; }
+  const results = await Promise.allSettled(S.frags.map((f,i)=>sendOne(i, `Clue piece ${i+1} of 5 - Operation Vault`, bodyFor(i))));
+  const ok = results.filter(r=>r.status==='fulfilled').length;
+  if(ok===5){ $('#afterMsg').innerHTML='A secret message has gone to the <b>5 helpers</b>. Find each helper and ask for their piece. Put the 5 pieces together to find the treasure!'; }
+  else { $('#afterMsg').textContent='The signal is weak! Ask the Gamemaster for help.'; $('#dot').style.display='block'; }
+}
+
+/* ---------- admin ---------- */
+let pressTimer;
+const brand=$('#brand');
+['pointerdown'].forEach(ev=>brand.addEventListener(ev,()=>{ pressTimer=setTimeout(openAdmin,2000); }));
+['pointerup','pointerleave','pointercancel'].forEach(ev=>brand.addEventListener(ev,()=>clearTimeout(pressTimer)));
+function openAdmin(){ drawAdmin(); $('#admin').classList.add('on'); }
+function drawAdmin(){
+  $('#base').value=S.base;
+  $('#topicList').innerHTML = S.frags.map((f,i)=>`<div>Adult ${i+1}: <code>${topicFor(i)}</code></div>`).join('');
+  $('#fragEditors').innerHTML = S.frags.map((f,i)=>`<label>Adult ${i+1} name (for you)</label><input data-n="${i}" value="${f.name.replace(/"/g,'&quot;')}"><label>Clue piece ${i+1}</label><textarea data-t="${i}">${f.text}</textarea>`).join('');
+  $('#status').innerHTML = hasPlaceholder() ? '<div class="warn"><b>Not ready:</b> some clue pieces still say EDIT. Replace them with real hiding-spot clues, then Save. Until then, alerts will NOT be sent.</div>' : '<div class="ok">All clue pieces are filled in. Run the test alert below.</div>';
+}
+function readAdmin(){ S.base=$('#base').value.trim().replace(/[^a-zA-Z0-9_-]/g,'')||CFG.base;
+  document.querySelectorAll('[data-n]').forEach(e=>S.frags[+e.dataset.n].name=e.value);
+  document.querySelectorAll('[data-t]').forEach(e=>S.frags[+e.dataset.t].text=e.value); }
+$('#save').onclick = () => { readAdmin(); store(S); drawAdmin(); $('#log').textContent='Saved on this device.'; };
+$('#reset').onclick = () => { S=defaults(); store(S); drawAdmin(); $('#log').textContent='Reset to defaults.'; };
+$('#closeAdmin').onclick = () => { readAdmin(); store(S); $('#admin').classList.remove('on'); };
+$('#testSend').onclick = async () => { readAdmin(); store(S); $('#log').textContent='Sending test...';
+  const res = await Promise.allSettled(S.frags.map((f,i)=>sendOne(i,'TEST - Operation Vault','This is a test alert. Your clue piece will arrive here when the safe opens.')));
+  $('#log').innerHTML = res.map((r,i)=>`Adult ${i+1}: ${r.status==='fulfilled'?'sent':'FAILED'}`).join('<br>'); };
+$('#showClues').onclick = () => { readAdmin(); $('#clueView').innerHTML = '<h2>Clue pieces (read or send these by text)</h2>' + S.frags.map((f,i)=>`<div class="ok"><b>${f.name||'Adult '+(i+1)}:</b> ${f.text.replace(/</g,'&lt;')}</div>`).join(''); };
+
+/* ---------- confetti ---------- */
+const cv=$('#fx'),cx=cv.getContext('2d'); let parts=[],raf;
+function sz(){cv.width=innerWidth;cv.height=innerHeight;} sz(); addEventListener('resize',sz);
+function confetti(){ for(let i=0;i<180;i++) parts.push({x:Math.random()*cv.width,y:-20-Math.random()*cv.height*.4,vx:(Math.random()-.5)*3,vy:2+Math.random()*4,r:4+Math.random()*6,c:['#ffd23f','#ff5d8f','#2ec4b6','#7b6cff','#fff'][i%5],a:Math.random()*6,va:(Math.random()-.5)*.3}); if(!raf) loop(); }
+function loop(){ cx.clearRect(0,0,cv.width,cv.height); parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.a+=p.va;cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle=p.c;cx.fillRect(-p.r,-p.r/2,p.r*2,p.r);cx.restore();});
+  parts=parts.filter(p=>p.y<cv.height+20); raf=parts.length?requestAnimationFrame(loop):(cx.clearRect(0,0,cv.width,cv.height),null); }
+
+render();
+if(hasPlaceholder()) $('#dot').style.display='block';
+</script>
+</body>
+</html>
